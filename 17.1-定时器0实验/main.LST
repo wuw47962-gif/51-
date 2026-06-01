@@ -1,0 +1,133 @@
+C51 COMPILER V9.52.0.0   MAIN                                                              05/12/2026 09:36:36 PAGE 1   
+
+
+C51 COMPILER V9.52.0.0, COMPILATION OF MODULE MAIN
+OBJECT MODULE PLACED IN main.OBJ
+COMPILER INVOKED BY: C:\Keil\C51\BIN\C51.EXE main.c BROWSE DEBUG OBJECTEXTEND TABS(2)
+
+line level    source
+
+   1          /**************************************************************************************
+   2          深圳市普中科技有限公司（PRECHIN 普中）
+   3          技术支持：www.prechin.net
+   4          PRECHIN
+   5           普中
+   6          
+   7          实验名称：定时器0实验
+   8          接线说明：  
+   9          实验现象：下载程序后，D1指示灯间隔1s闪烁
+  10          注意事项：                                          
+  11          ***************************************************************************************/
+  12          #include "reg52.h"
+  13          
+  14          typedef unsigned int u16; //对系统默认数据类型进行重定义
+  15          typedef unsigned char u8;
+  16          
+  17          //定义LED1管脚
+  18          #define SMG_A_DP_PORT P0
+  19          sbit LSA=P2^2;
+  20          sbit LSB=P2^3;
+  21          sbit LSC=P2^4;
+  22          
+  23          u8 gsmg_code[10] = {0x3F,0x06,0x5B,0x4F,0x66,0x6D,0x7D,0x07,0x7F,0x6F};
+  24          /*******************************************************************************
+  25          * 函 数 名       : delay_10us
+  26          * 函数功能     : 延时函数，ten_us=1时，大约延时10us
+  27          * 输    入       : ten_us
+  28          * 输    出       : 无
+  29          *******************************************************************************/
+  30          void delay_10us(u16 ten_us)
+  31          {
+  32   1        while(ten_us--);  
+  33   1      }
+  34          
+  35          /*******************************************************************************
+  36          * 函 数 名       : time0_init
+  37          * 函数功能     : 定时器0中断配置函数，通过设置TH和TL即可确定定时时间
+  38          * 输    入       : 无
+  39          * 输    出       : 无
+  40          *******************************************************************************/
+  41          void smg_display(u8 shi, u8 ge)
+  42          {
+  43   1        LSC = 1;LSB = 1;LSA = 1;
+  44   1        SMG_A_DP_PORT = gsmg_code[shi];
+  45   1        delay_10us(120);
+  46   1        SMG_A_DP_PORT = 0x00;
+  47   1        
+  48   1        LSC = 1;LSB = 1;LSA = 0;
+  49   1        SMG_A_DP_PORT = gsmg_code[ge];
+  50   1        delay_10us(120);
+  51   1        SMG_A_DP_PORT = 0x00;
+  52   1      }
+  53          
+  54          
+  55          
+C51 COMPILER V9.52.0.0   MAIN                                                              05/12/2026 09:36:36 PAGE 2   
+
+  56          void time0_init(void)
+  57          {
+  58   1        TMOD|=0X01;//选择为定时器0模式，工作方式1
+  59   1        TH0=0XFC; //给定时器赋初值，定时1ms
+  60   1        TL0=0X18; 
+  61   1        ET0=1;//打开定时器0中断允许
+  62   1        EA=1;//打开总中断
+  63   1        TR0=1;//打开定时器    
+  64   1      }
+  65          
+  66          u16 ms_cnt = 0;
+  67          u8 sec = 0;
+  68          /*******************************************************************************
+  69          * 函 数 名       : main
+  70          * 函数功能     : 主函数
+  71          * 输    入       : 无
+  72          * 输    出       : 无
+  73          *******************************************************************************/
+  74          void time0() interrupt 1 //定时器0中断函数
+  75          {
+  76   1        //定义静态变量i
+  77   1        TH0=0XFC; //给定时器赋初值，定时1ms
+  78   1        TL0=0X18;
+  79   1        ms_cnt++;
+  80   1        if(ms_cnt>=1000)
+  81   1        {
+  82   2          ms_cnt = 0;
+  83   2          sec++;
+  84   2          if(sec >= 60)
+  85   2          {
+  86   3            sec = 0;
+  87   3          }
+  88   2          
+  89   2        }
+  90   1      }
+  91          
+  92          
+  93          
+  94          void main(void)
+  95          {
+  96   1        u8 sec_shi,sec_ge;
+  97   1        time0_init();
+  98   1        
+  99   1        while(1)
+ 100   1        {
+ 101   2          sec_shi = sec/10;
+ 102   2          sec_ge = sec%10;
+ 103   2          smg_display(sec_shi,sec_ge);
+ 104   2        }
+ 105   1      }
+ 106          
+
+
+MODULE INFORMATION:   STATIC OVERLAYABLE
+   CODE SIZE        =    140    ----
+   CONSTANT SIZE    =   ----    ----
+   XDATA SIZE       =   ----    ----
+   PDATA SIZE       =   ----    ----
+   DATA SIZE        =     13    ----
+   IDATA SIZE       =   ----    ----
+   BIT SIZE         =   ----    ----
+END OF MODULE INFORMATION.
+
+C51 COMPILER V9.52.0.0   MAIN                                                              05/12/2026 09:36:36 PAGE 3   
+
+
+C51 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)
